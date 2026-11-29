@@ -4,10 +4,10 @@
 
 **Active Development · C++ · Unreal Engine 5.8 · Slate/UMG · Paper2D · Python · Ollama**
 
-**VillageSim HD-2D** is a living-village simulation built in Unreal Engine 5 (C++): pixel-art characters in a lit 3D
-world, with free-text conversations powered by a local language model (`llama3.2:3b` via Ollama). Villagers have
-independent daily routines, needs, moods, values, persistent memories, and gossip—and the **game code owns every state
-change**, while the local model only interprets player text and phrases dialogue.
+**VillageSim HD-2D** is an Unreal Engine 5 and C++ gameplay prototype set in a village with pixel-art characters in a
+lit 3D world. Villagers follow daily routines, remember interactions, and share news when they meet. Players talk to
+them in their own words. A local model interprets player input and writes dialogue, while **C++ owns the simulation,
+including inventory, trade, schedules, and saves**.
 
 > *The implementation repository is currently private while in active development. Architecture walkthrough and C++ code
 > samples are available on request.*
@@ -52,9 +52,9 @@ More 1080p stills: [nighttime square](media/village-night.png) · [camera buildi
 
 ## Architecture
 
-The core design rule is **the game decides, the model only phrases**. All trust, inventory, trade, quest, mood, and
-schedule transitions run in deterministic C++ subsystems driven by hot-reloadable JSON data; model outputs are
-schema-constrained and checked by grounding guards before reaching the UI.
+In the **Unreal prototype** shown above, C++ subsystems apply trust, inventory, trade, quest, mood, and schedule
+changes using hot-reloadable JSON data. The dialogue subsystem uses a local model via Ollama to interpret input
+and write replies, then checks model output against game state before displaying it.
 
 ```mermaid
 flowchart TD
@@ -76,9 +76,11 @@ flowchart TD
   roof/wall cutaways.
 - **C++ UMG/Slate UI & Procedural Audio:** Dialogue box, HUD, and screen-space speech bubbles built directly in C++
   UMG/Slate, paired with procedurally synthesized 16-bit typewriter blips and per-character voice barks.
-- **GPU & Latency Management:** Priority LLM queue (player turns interrupt background gossip/reflection), single context
-  window to prevent model reloads (`<= 6 ms` load time), and dynamic `t.MaxFPS` frame-rate capping while the dialogue
-  box is open so rendering and local inference share an 8 GB GPU cleanly.
+- **GPU & Latency Management.** Player dialogue takes priority over background gossip and reflection. The Unreal
+  build uses one Ollama context size to avoid reloads and caps rendering frame rate during dialogue to leave GPU
+  capacity for local inference.
+- **Headless C++ Testing.** Python test harnesses call a native runner that executes the game's C++ rules for
+  villager behavior, quests, and commissions without opening the Unreal Editor.
 - **Transactional Persistence:** Journaled multi-file save/recovery (`VillageSave`) with automatic rollback/completion
   on interrupted writes.
 
@@ -86,14 +88,14 @@ flowchart TD
 
 ## Measured Performance & Verification
 
-Measured on a Win64 Development build (RTX 5060 Ti, `llama3.2:3b` via local Ollama):
+These November 2026 results are for the Unreal prototype. The GPU and dialogue measurements used an RTX 5060 Ti
+and `llama3.2:3b` via local Ollama.
 
-| Metric | Measured Result | Target / Notes |
+| Metric | Measured Result | Test Context |
 |---|---:|---|
-| **Packaged Win64 Peak VRAM (model loaded)** | **6,329 MiB** | Under **8 GB** GPU target (`3,737 MiB` median unloaded) |
-| **Dialogue Turn Latency (judge + reply, real UI box)** | **1.30 s median / 1.46 s p95** | Target `<= 1.5 s` median / `<= 3.0 s` p95 |
-| **Automated In-Engine & World Integration Suite** | **165 / 165 passing** | 90/90 PIE checks + 75/75 multi-day world scenarios |
-| **Local Model Evaluation** | **4 models · 1,252 turns** | Benchmarked behavioural compliance, latency, and VRAM |
+| **Peak GPU memory with model loaded** | **6,329 MiB** | Packaged Win64 Development build, 1600 × 900, Nov. 18–19 |
+| **Dialogue turn latency** | **1.30 s median / 1.46 s p95** | Unreal Play in Editor, player input through reply, Nov. 21 |
+| **Automated integration checks** | **165 / 165 passed** | 90 in-engine checks and 75 world checks, Nov. 21 |
 
 ---
 
@@ -110,9 +112,10 @@ Measured on a Win64 Development build (RTX 5060 Ti, `llama3.2:3b` via local Olla
 
 ## Current Focus
 
-- **Conversation reliability & memory grounding:** moving from model-written memory summaries to game-owned verbatim
-  memory records and acquaintance briefs before expanding the cast.
-- **Single C++ simulation core:** retiring the Python test mirrors so headless suites run directly against the C++
-  simulation cores.
-- **Known prototype limits:** two active villagers today, no public playable release yet, and ongoing work to tighten
-  semantic grounding on edge-case replies.
+- **Multi-day conversation.** We're testing a new dialogue pipeline in a standalone Python prototype ahead of the
+  Unreal port. The game tracks trades, messages, and commitments in structured records the model can use in its
+  replies. Replay tests and blind playtests check whether villagers carry news accurately and remember what they
+  agreed to across in-game days.
+- **Local model testing.** The standalone prototype uses Nemotron 3.5 Bolt E4B on the 16 GB tier and Qwen3 4B
+  Instruct on the 8 GB tier.
+- **Project status.** The Unreal showcase features two active villagers. A public playable build is still pending.
