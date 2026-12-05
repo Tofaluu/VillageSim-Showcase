@@ -59,15 +59,14 @@ multi-model stack (`village-one` QLoRA Nemotron 3.5 Bolt E4B, `village-reader2` 
 embeddings) with deterministic grounding guards and linear scripted trading.
 
 ```mermaid
-%%{init: {'flowchart': {'nodeSpacing': 30, 'rankSpacing': 35, 'padding': 14}}}%%
 flowchart TD
-    Player["Player Input<br/>Enhanced Input, C++ UMG"] --> Char["AVillageCharacter<br/>Paper2D, Camera, Bubbles"]
-    Char --> Dial["Dialogue Subsystem<br/>Queue, Trade, HTTP Bridge"]
-    Dial <--> Bridge["Python Dialogue Server<br/>village-one, reader2<br/>bge-m3 via Ollama"]
-    Dial --> Rules["Deterministic Rules<br/>Memory, Quests, Gossip"]
-    Rules --> Life["FVillageLife Core<br/>Needs, Moods, Utility AI"]
-    Life --> Nav["Schedule Component<br/>NavMesh, Furniture Poses"]
-    Rules --> Save["VillageSave<br/>Journaled Transactions"]
+    Player["Player Input<br/>UE5 UMG Box"] --> Char["Character<br/>Paper2D, Cam"]
+    Char --> Dial["Dialogue<br/>Queue, Bridge"]
+    Dial <--> Server["Python Server<br/>village-one<br/>reader2, bge"]
+    Dial --> Rules["Game Rules<br/>Memory, Quests"]
+    Rules --> Life["Life Sim C++<br/>Needs, Moods"]
+    Life --> Nav["Navigation<br/>NavMesh, Poses"]
+    Rules --> Save["VillageSave<br/>Transactions"]
 ```
 
 ### UE5 & C++ Engineering Highlights
