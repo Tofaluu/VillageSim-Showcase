@@ -59,13 +59,14 @@ multi-model stack (`village-one` QLoRA Nemotron 3.5 Bolt E4B, `village-reader2` 
 embeddings) with deterministic grounding guards and linear scripted trading.
 
 ```mermaid
+%%{init: {'flowchart': {'nodeSpacing': 30, 'rankSpacing': 35, 'padding': 14}}}%%
 flowchart TD
-    Player["Player Input<br/>Enhanced Input · C++ UMG Box"] --> Char["AVillageCharacter<br/>Paper2D · Camera · Bubbles"]
-    Char --> Dial["UVillageDialogueSubsystem<br/>Queue · Linear Trade · Bridge"]
-    Dial <--> Bridge["Dialogue Server / Local Ollama<br/>village-one · village-reader2 · bge-m3"]
-    Dial --> Rules["Deterministic Rules & Records<br/>Memory · Acquaintance · Quests · Gossip"]
-    Rules --> Life["FVillageLife Core<br/>Needs · Moods · Values · Utility AI"]
-    Life --> Nav["UVillageScheduleComponent<br/>NavMesh · Furniture Poses"]
+    Player["Player Input<br/>Enhanced Input, C++ UMG"] --> Char["AVillageCharacter<br/>Paper2D, Camera, Bubbles"]
+    Char --> Dial["Dialogue Subsystem<br/>Queue, Trade, HTTP Bridge"]
+    Dial <--> Bridge["Python Dialogue Server<br/>village-one, reader2<br/>bge-m3 via Ollama"]
+    Dial --> Rules["Deterministic Rules<br/>Memory, Quests, Gossip"]
+    Rules --> Life["FVillageLife Core<br/>Needs, Moods, Utility AI"]
+    Life --> Nav["Schedule Component<br/>NavMesh, Furniture Poses"]
     Rules --> Save["VillageSave<br/>Journaled Transactions"]
 ```
 
@@ -99,6 +100,7 @@ These November–December 2026 results were measured on an RTX 5060 Ti (16 GB):
 | **Overhauled stack VRAM (`village-one` + `reader2` + `bge-m3`)** | **14.1–14.9 GB** | Unreal Editor + PIE (~9.6 GB models alone), 16 GB dev target, Dec. 3 |
 | **Blind playtest evaluation (overhauled stack)** | **7.0–7.6 / 10** | 5.3%–6.7% wrong rate, 22% slips (down from 35%), Dec. 3 |
 | **PIE dialogue bridge integration** | **8 / 8 passed** | Typed turns, linear menu trade, inventory & clock sync, Dec. 3 |
+| **Deterministic golden-note replay suite** | **183 / 183 passed** | Cached model outputs checking state, notes & inventory, Dec. 4 |
 | **Automated integration checks (C++ baseline)** | **165 / 165 passed** | 90 in-engine checks and 75 world checks, Nov. 21 |
 
 ---
